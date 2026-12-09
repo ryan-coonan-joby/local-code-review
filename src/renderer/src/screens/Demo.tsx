@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClaudeAvatar } from '../components/AgentAvatar'
+import { GenericAgentAvatar } from '../components/AgentAvatar'
 import styles from './Demo.module.css'
 
 const AUTO_ADVANCE_MS = 7500
@@ -30,9 +30,9 @@ const STEPS: Step[] = [
   {
     id: 'submit',
     hint: '03 — Assign',
-    headline: 'Submit the review and assign to an agent',
+    headline: 'Submit the review',
     description:
-      'Submit your review, then assign it to Claude Code or Copilot from the Overview tab. The agent gets notified and picks up every comment automatically.',
+      'Submit your review as one batch. The PR flips to awaiting-fix and any agent connected via the MCP server can pick up the comments and work through them.',
   },
   {
     id: 'agent',
@@ -404,7 +404,7 @@ function MockupSubmit(): JSX.Element {
               </div>
               <div className={styles.m5ActivityItem}>
                 <span className={styles.m5ActivityDot} />
-                <span>Assigned to Claude Code</span>
+                <span>Assigned to agent</span>
               </div>
             </div>
           </div>
@@ -416,15 +416,11 @@ function MockupSubmit(): JSX.Element {
             <div className={styles.m5SidebarLabel}>Status</div>
             <span className={`${styles.mockStatusBadge} ${styles.mockStatusOpen}`}>Open</span>
           </div>
-          <div className={styles.m5SidebarSection} style={{ animationDelay: '0.45s' }}>
-            <div className={styles.m5SidebarLabel}>Review</div>
-            <span className={styles.m3ReviewSubmitted}>Submitted</span>
-          </div>
           <div className={styles.m5SidebarSection} style={{ animationDelay: '0.55s' }}>
             <div className={styles.m5SidebarLabel}>Assignees</div>
             <div className={styles.m3AssigneeChip}>
-              <ClaudeAvatar size={16} />
-              <span>Claude Code</span>
+              <GenericAgentAvatar name="agent" size={16} />
+              <span>agent</span>
             </div>
           </div>
           <div className={styles.m5SidebarSection} style={{ animationDelay: '0.65s' }}>
@@ -456,7 +452,7 @@ interface TermLine {
 }
 
 const TERM_LINES: TermLine[] = [
-  { delay: 0, prefix: '$', text: 'claude-code', variant: 'cmd' },
+  { delay: 0, prefix: '$', text: 'agent', variant: 'cmd' },
   { delay: 450, prefix: '›', text: 'Loaded review: auth-refactor', variant: 'info' },
   { delay: 950, prefix: '›', text: '3 open comments across 2 files', variant: 'info' },
   { delay: 1500, prefix: '›', text: 'Fixing auth.ts:12 — validate token format…', variant: 'info' },
@@ -566,7 +562,7 @@ function MockupAgent(): JSX.Element {
             <span className={styles.m4ChromeDot} style={{ background: '#ff5f56' }} />
             <span className={styles.m4ChromeDot} style={{ background: '#ffbd2e' }} />
             <span className={styles.m4ChromeDot} style={{ background: '#27c93f' }} />
-            <span className={styles.m4TermTitle}>claude-code</span>
+            <span className={styles.m4TermTitle}>agent</span>
           </div>
           <div className={styles.m4TermBody}>
             {TERM_LINES.map((line, i) => (

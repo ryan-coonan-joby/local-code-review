@@ -1,17 +1,10 @@
 // src/main/ipc/mcp.ts
-import { ipcMain, clipboard } from 'electron'
-import { spawn } from 'child_process'
+import { ipcMain } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
-import { getSetting, setSetting } from '../db/settings'
+import { setSetting } from '../db/settings'
 import { getIntegrations, installIntegrations } from '../integrations'
 import type { McpManager } from '../mcp-manager'
-import { assertKnownRepo } from './_guard'
-import { ReviewStore } from '../../shared/review-store'
-import { buildFixPrompt, buildLaunchCommand, detectTerminals } from '../fix-launcher'
-import type { TerminalApp } from '../fix-launcher'
-
-const store = new ReviewStore()
 
 export function registerMcpHandlers(
   db: Database.Database,
@@ -37,48 +30,4 @@ export function registerMcpHandlers(
 
   ipcMain.handle('integrations:get', () => getIntegrations())
   ipcMain.handle('integrations:install', () => installIntegrations())
-
-  ipcMain.handle('terminals:list', () => detectTerminals())
-
-  // "Fix with" launcher — starts the assignee's fix session. Stamping
-  // fix_started_at here (idempotently) keeps the phase and the action in
-  // one place, so they can never disagree; a nudge re-launches without
-  // moving the original start time.
-  ipcMain.handle(
-    'fix:launch',
-    (_e, tool: string, repoPath: string, prId: string, reviewId: string) => {
-      try {
-        assertKnownRepo(db, repoPath)
-      } catch (err) {
-        return { error: (err as Error).message }
-      }
-
-      const prompt = buildFixPrompt(repoPath, prId, reviewId)
-
-      if (tool === 'claude' || tool === 'copilot') {
-        const saved = getSetting(db, 'terminal_app') as TerminalApp | null
-        const terminal: TerminalApp = saved ?? 'Terminal'
-        const { command, args } = buildLaunchCommand(tool, terminal, repoPath, prompt)
-        spawn(command, args, { detached: true, stdio: 'ignore' }).unref()
-        store.startFix(repoPath, prId, reviewId)
-        return {}
-      }
-
-      return { error: `Unknown tool: ${tool}` }
-    }
-  )
-
-  // Manual path: the user drives the same fix from their own agent session,
-  // so copying counts as starting.
-  ipcMain.handle('fix:copy-prompt', (_e, repoPath: string, prId: string, reviewId: string) => {
-    try {
-      assertKnownRepo(db, repoPath)
-    } catch (err) {
-      return { error: (err as Error).message }
-    }
-    const prompt = buildFixPrompt(repoPath, prId, reviewId)
-    clipboard.writeText(prompt)
-    store.startFix(repoPath, prId, reviewId)
-    return { prompt }
-  })
 }

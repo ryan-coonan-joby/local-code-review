@@ -125,24 +125,6 @@ const api = {
   getIntegrations: (): Promise<IntegrationStatus[]> => ipcRenderer.invoke('integrations:get'),
   installIntegrations: (): Promise<void> => ipcRenderer.invoke('integrations:install'),
 
-  // "Fix with" launcher
-  launchFix: (
-    tool: 'claude' | 'copilot',
-    repoPath: string,
-    prId: string,
-    reviewId: string
-  ): Promise<{ error?: string }> =>
-    ipcRenderer.invoke('fix:launch', tool, repoPath, prId, reviewId),
-
-  copyFixPrompt: (
-    repoPath: string,
-    prId: string,
-    reviewId: string
-  ): Promise<{ prompt?: string; error?: string }> =>
-    ipcRenderer.invoke('fix:copy-prompt', repoPath, prId, reviewId),
-
-  listTerminals: (): Promise<string[]> => ipcRenderer.invoke('terminals:list'),
-
   assignPr: (
     repoPath: string,
     prId: string,
@@ -191,18 +173,6 @@ const api = {
     ) => callback(data)
     ipcRenderer.on('review:updated', listener)
     return () => ipcRenderer.removeListener('review:updated', listener)
-  },
-
-  checkUpdate: (): Promise<{ version: string; url: string; dmgUrl: string | null } | null> =>
-    ipcRenderer.invoke('update:check'),
-
-  installUpdate: (dmgUrl: string): Promise<{ success: boolean } | { error: string }> =>
-    ipcRenderer.invoke('update:install', dmgUrl),
-
-  onUpdateProgress: (callback: (data: { stage: string; pct: number }) => void): (() => void) => {
-    const listener = (_e: IpcRendererEvent, data: { stage: string; pct: number }) => callback(data)
-    ipcRenderer.on('update:progress', listener)
-    return () => ipcRenderer.removeListener('update:progress', listener)
   },
 }
 

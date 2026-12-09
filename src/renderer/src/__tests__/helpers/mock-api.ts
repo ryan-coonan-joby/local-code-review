@@ -41,14 +41,11 @@ export function installMockApi(overrides: Record<string, unknown> = {}) {
     // Commits
     listCommits: vi.fn().mockResolvedValue([]),
     showCommit: vi.fn().mockResolvedValue({ diff: [] }),
-    // MCP / integrations / launcher
+    // MCP / integrations
     getMcpStatus: vi.fn().mockResolvedValue({ running: false }),
     toggleMcp: vi.fn().mockResolvedValue({ running: false }),
     getIntegrations: vi.fn().mockResolvedValue([]),
     installIntegrations: vi.fn().mockResolvedValue(undefined),
-    launchFix: vi.fn().mockResolvedValue({}),
-    copyFixPrompt: vi.fn().mockResolvedValue({ prompt: '/local-code-review …' }),
-    listTerminals: vi.fn().mockResolvedValue(['Terminal']),
     assignPr: vi.fn().mockResolvedValue({ error: 'not-mocked' }),
     getRemoteInfo: vi.fn().mockResolvedValue(null),
     isWorkingDirClean: vi.fn().mockResolvedValue({ clean: true }),
@@ -59,10 +56,6 @@ export function installMockApi(overrides: Record<string, unknown> = {}) {
     onReposChanged: vi.fn().mockReturnValue(unsubscribe),
     onPrUpdated: vi.fn().mockReturnValue(unsubscribe),
     onReviewUpdated: vi.fn().mockReturnValue(unsubscribe),
-    onUpdateProgress: vi.fn().mockReturnValue(unsubscribe),
-    // Updates
-    checkUpdate: vi.fn().mockResolvedValue(null),
-    installUpdate: vi.fn().mockResolvedValue({ success: true }),
     platform: 'darwin',
   }
   // Object.assign keeps the mock types of the known properties while letting
