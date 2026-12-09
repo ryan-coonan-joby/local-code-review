@@ -12,7 +12,6 @@ import PreviousReviews from '../components/PreviousReviews'
 import CommentNav from '../components/CommentNav'
 import CommentOutline from '../components/CommentOutline'
 import { AgentIcon } from '../components/AgentAvatar'
-import SubmitFixDialog from '../components/SubmitFixDialog'
 import Markdown from '../components/Markdown'
 import DescriptionEditor from '../components/DescriptionEditor'
 import { filterFilesByPath } from '../utils/filterFilesByPath'
@@ -134,7 +133,7 @@ function getAssigneeStatus(
   ids: IntegrationStatus['id'][]
 ): 'configured' | 'not-configured' | 'not-installed' {
   const tools = integrations.filter((i) => ids.includes(i.id))
-  if (tools.some((i) => i.detected && i.installed && i.skillInstalled)) return 'configured'
+  if (tools.some((i) => i.detected && i.installed)) return 'configured'
   if (tools.some((i) => i.detected)) return 'not-configured'
   return 'not-installed'
 }
@@ -172,7 +171,6 @@ export default function PR(): JSX.Element {
   const [assigneeDropdownOpen, setAssigneeDropdownOpen] = useState(false)
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([])
   const [notification, setNotification] = useState<string | null>(null)
-  const [showFixDialog, setShowFixDialog] = useState(false)
   const [githubInfo, setGithubInfo] = useState<{ owner: string; repo: string } | null>(null)
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
@@ -354,17 +352,6 @@ export default function PR(): JSX.Element {
     }
     const updated = await window.api.getPr(repo.path, prId)
     if (isPrDetail(updated)) setPrDetail(updated)
-  }
-
-  async function handleNudge(): Promise<void> {
-    if (!repo || !prId || !prDetail?.pr.assignee || !prDetail?.review) return
-    const result = await window.api.launchFix(
-      prDetail.pr.assignee,
-      repo.path,
-      prId,
-      prDetail.review.id
-    )
-    if (result?.error) showNotification(result.error)
   }
 
   useEffect(() => {
@@ -966,11 +953,6 @@ export default function PR(): JSX.Element {
                         <span className={styles.assigneeChipCaret}>▾</span>
                       )}
                     </button>
-                    {workflow.phase === 'in_fix' && (
-                      <button className={styles.nudgeBtn} onClick={handleNudge}>
-                        Nudge
-                      </button>
-                    )}
                     {workflow.allowsAssignee() && assigneeDropdownOpen && (
                       <div className={styles.assigneeDropdownMenu}>
                         <button className={styles.assigneeDropdownItem} onClick={handleUnassign}>
@@ -1007,14 +989,6 @@ export default function PR(): JSX.Element {
                       </div>
                     )}
                   </div>
-                )}
-                {workflow.phase === 'reviewed' && pr.assignee && prDetail.review && (
-                  <button
-                    className={`primary ${styles.startFixBtn}`}
-                    onClick={() => setShowFixDialog(true)}
-                  >
-                    Start fix
-                  </button>
                 )}
               </div>
             )}
@@ -1276,18 +1250,6 @@ export default function PR(): JSX.Element {
       )}
 
       {notification && <div className={styles.notification}>{notification}</div>}
-
-      {showFixDialog && pr.assignee && prDetail.review && (
-        <SubmitFixDialog
-          assignee={pr.assignee}
-          commentCount={activeComments.filter((c) => c.status === 'open').length}
-          repoPath={repo?.path ?? ''}
-          prId={pr.id}
-          reviewId={prDetail.review.id}
-          onClose={() => setShowFixDialog(false)}
-          onUpdated={(detail) => detail && setPrDetail(detail)}
-        />
-      )}
     </div>
   )
 }

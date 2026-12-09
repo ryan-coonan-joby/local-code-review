@@ -31,14 +31,6 @@ vi.mock('os', async (importOriginal) => {
 const { refreshInstalledIntegrations, getIntegrations } = await import('../integrations')
 
 const claudeConfig = path.join(fakeHome, '.claude.json')
-const claudeSkill = path.join(fakeHome, '.claude', 'skills', 'local-code-review', 'SKILL.md')
-const createPrSkill = path.join(
-  fakeHome,
-  '.claude',
-  'skills',
-  'local-code-review-create-pr',
-  'SKILL.md'
-)
 
 function readJson(filePath: string): Record<string, never> {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'))
@@ -97,7 +89,7 @@ describe('refreshInstalledIntegrations', () => {
     expect(fs.existsSync(claudeConfig)).toBe(false)
   })
 
-  it('touches nothing on a launch that changes neither config nor skills', () => {
+  it('touches nothing on a launch that changes neither config', () => {
     fs.writeFileSync(
       claudeConfig,
       JSON.stringify({
@@ -105,9 +97,7 @@ describe('refreshInstalledIntegrations', () => {
       }),
       'utf8'
     )
-    fs.mkdirSync(path.dirname(claudeSkill), { recursive: true })
-    fs.writeFileSync(claudeSkill, 'stale', 'utf8')
-    // First launch brings both up to date
+
     refreshInstalledIntegrations()
 
     const writes = vi.spyOn(fs, 'writeFileSync')
@@ -138,34 +128,4 @@ describe('refreshInstalledIntegrations', () => {
     expect(config.mcpServers['local-code-review'].command).toBe('/opt/homebrew/bin/node')
   })
 
-  it('brings an installed skill up to the current text', () => {
-    fs.mkdirSync(path.dirname(claudeSkill), { recursive: true })
-    fs.writeFileSync(claudeSkill, 'old skill text', 'utf8')
-
-    refreshInstalledIntegrations()
-
-    expect(fs.readFileSync(claudeSkill, 'utf8')).not.toBe('old skill text')
-    expect(fs.readFileSync(claudeSkill, 'utf8')).toContain('name: local-code-review')
-    // A skill added by a later version arrives with the refresh
-    expect(fs.existsSync(createPrSkill)).toBe(true)
-    expect(fs.readFileSync(createPrSkill, 'utf8')).toContain('create_pr adds it to the app')
-  })
-
-  it('tells agents to find a PR by branch, edit it, and undo a close', () => {
-    fs.mkdirSync(path.dirname(claudeSkill), { recursive: true })
-    fs.writeFileSync(claudeSkill, 'old skill text', 'utf8')
-
-    refreshInstalledIntegrations()
-
-    const createPrText = fs.readFileSync(createPrSkill, 'utf8')
-    expect(createPrText).toContain('list_prs(repo_path, status: "open", compare_branch)')
-    expect(createPrText).toContain('update_pr')
-    expect(fs.readFileSync(claudeSkill, 'utf8')).toContain('reopen_pr')
-  })
-
-  it('installs no skills for an ecosystem the user never connected', () => {
-    refreshInstalledIntegrations()
-
-    expect(fs.existsSync(claudeSkill)).toBe(false)
-  })
 })

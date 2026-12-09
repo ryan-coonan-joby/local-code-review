@@ -8,8 +8,7 @@ interface SetupProps {
 }
 
 function toolStatusLabel(i: IntegrationStatus): { text: string; ok: boolean } {
-  if (i.installed && i.skillInstalled) return { text: 'Configured', ok: true }
-  if (i.installed && !i.skillInstalled) return { text: 'MCP installed, skill missing', ok: false }
+  if (i.installed) return { text: 'Configured', ok: true }
   if (i.detected) return { text: 'Not installed', ok: false }
   return { text: 'Not detected', ok: false }
 }

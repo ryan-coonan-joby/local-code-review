@@ -5,7 +5,7 @@
 const globalScope = globalThis as Record<string, unknown>
 globalScope.__non_webpack_require__ = require
 
-import { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain } from 'electron'
+import { app, BrowserWindow, Tray, Menu, nativeImage, shell } from 'electron'
 import { join } from 'path'
 import { homedir } from 'os'
 import { writeFileSync, mkdirSync } from 'fs'
@@ -23,7 +23,6 @@ import { listRepos } from './db/repos'
 import { registerAgentRepo } from './services/repo-service'
 import { drainPendingRepos } from '../shared/agent-bridge'
 import { refreshInstalledIntegrations } from './integrations'
-import { checkForUpdate } from './update-check'
 
 let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
@@ -216,7 +215,7 @@ app.whenReady().then(() => {
 
     const db = getDb()
 
-    // Bring the installed MCP config and skills up to this version's content,
+    // Bring the installed MCP config up to this version's content,
     // so agents pick up new behaviour on launch instead of waiting for a trip
     // to Settings. Never fatal — a read-only config must not block start.
     // Production only: a dev instance points at its own build and state
@@ -300,21 +299,6 @@ app.whenReady().then(() => {
       () => mainWindow,
       () => updateTrayMenu?.()
     )
-
-    // Only check for updates in production builds — never interrupt local dev
-    ipcMain.handle('update:check', () => (is.dev ? null : checkForUpdate()))
-
-    ipcMain.handle('update:install', async (_event, dmgUrl: string) => {
-      const { installUpdate } = await import('./update-installer')
-      try {
-        await installUpdate(dmgUrl, (stage, pct) => {
-          mainWindow?.webContents.send('update:progress', { stage, pct })
-        })
-        return { success: true }
-      } catch (err) {
-        return { error: (err as Error).message }
-      }
-    })
 
     // Hide the dock icon — the tray owns the app lifecycle
     if (process.platform === 'darwin') {
