@@ -147,6 +147,32 @@ describe('Home active repositories', () => {
     ).toBeInTheDocument()
   })
 
+  it('reloads open-PR badges when a review changes, without leaving the screen', async () => {
+    let notify = (_data: { repoPath: string; prId: string; reviewId: string }): void => {}
+    installMockApi({
+      listRepos: vi.fn().mockResolvedValue([repo]),
+      listRepoActivity: vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([activity(1)]),
+      getSetting: onboarded(),
+      onReviewUpdated: vi.fn().mockImplementation((callback: typeof notify) => {
+        notify = callback
+        return () => {}
+      }),
+    })
+
+    renderHome()
+    await screen.findByRole('heading', { name: 'Discovered', level: 2 })
+    await act(async () =>
+      notify({ repoPath: '/work/sample-repo', prId: 'pr1', reviewId: 'rev1' })
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Active repositories', level: 2 })
+    ).toBeInTheDocument()
+  })
+
   it('filters repositories by the search text', async () => {
     installMockApi({
       listRepos: vi.fn().mockResolvedValue([repo]),
