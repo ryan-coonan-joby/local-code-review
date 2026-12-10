@@ -188,9 +188,14 @@ export default function Home(): JSX.Element {
     // Agents open, close and review PRs through MCP, so the list reloads on
     // their events rather than only on mount
     const offPrUpdated = window.api.onPrUpdated(reloadActivity)
+    // review:updated fires from the .reviews watcher on every repo state
+    // change regardless of which process wrote it, so the open-PR badges
+    // stream in while the user sits on this screen
+    const offReviewUpdated = window.api.onReviewUpdated(reloadActivity)
     return () => {
       offReposChanged()
       offPrUpdated()
+      offReviewUpdated()
     }
   }, [])
 
