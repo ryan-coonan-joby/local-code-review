@@ -12,9 +12,25 @@ import './App.css'
 
 function ThemeApplier(): null {
   const { theme } = useStore()
+
+  const resolved = theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : theme === 'system' ? 'light' : theme
+
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
+    document.documentElement.setAttribute('data-theme', resolved)
+  }, [resolved])
+
+  // A 'system' theme must follow OS appearance flip for as long as the app is
+  // open, including while it is parked in the tray; the listener cost is nil.
+  useEffect(() => {
+    if (theme !== 'system') return
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = (): void => {
+      document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light')
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
   }, [theme])
+
   return null
 }
 

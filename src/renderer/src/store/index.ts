@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Repository, DiscoveredRepo, PrDetail } from '../../../shared/types'
 
-type Theme = 'dark' | 'light'
+type Theme = 'dark' | 'light' | 'system'
 
 interface AppState {
   theme: Theme
@@ -32,11 +32,11 @@ interface AppState {
 function getInitialTheme(): Theme {
   try {
     const saved = localStorage.getItem('theme')
-    if (saved === 'light' || saved === 'dark') return saved
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
   } catch {
     // ignore
   }
-  return 'light'
+  return 'system'
 }
 
 export const useStore = create<AppState>((set) => ({
