@@ -1,1 +1,1 @@
-(fork of https://github.com/nodepoint-solutions/local-code-review for my own personal customizations. if you are interested in using the tool, go look at the original repo)
+Fork of https://github.com/nodepoint-solutions/local-code-review for my own personal customizations. If you've stumbled upon this repo and are interested in the tool, go look at the original repo, which has releases, documentation, etc. I make no guarantee that my version here will be very useful on others' machines or with others' workflows.
