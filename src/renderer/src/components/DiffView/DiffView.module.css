@@ -14,7 +14,6 @@
   padding: 8px 12px;
   background: var(--bg-surface-2);
   border-bottom: 1px solid var(--border);
-  cursor: pointer;
   user-select: none;
   transition: background var(--transition);
 }
@@ -27,6 +26,7 @@
   align-items: center;
   color: var(--text-subtle);
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .filePath {
@@ -36,6 +36,14 @@
   min-width: 0;
   flex: 1;
   font-size: 13px;
+  cursor: pointer;
+}
+
+.copied {
+  color: var(--green);
+  font-size: 11px;
+  margin-left: 8px;
+  white-space: nowrap;
 }
 
 .fileDir {
