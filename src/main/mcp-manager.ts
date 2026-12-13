@@ -97,6 +97,10 @@ export class McpManager {
           }
         }
       })
+      // The MCP client dials per event and half-closes after its line; the
+      // connection ends there. Answer the half-close so the socket pair is
+      // reaped instead of lingering half-open on the app side.
+      socket.on('end', () => socket.end())
     })
 
     if (process.platform !== 'win32') {
