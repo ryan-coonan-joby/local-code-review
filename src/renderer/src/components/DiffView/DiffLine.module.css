@@ -104,8 +104,8 @@
 /* ─── Code Cell ───────────────────────────── */
 .code {
   padding: 0 8px;
-  white-space: pre;
-  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
   vertical-align: top;
   width: 100%;
 }
